@@ -2,13 +2,14 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
-import { Image as ImageIcon, MessageSquare } from "lucide-react";
+import { Image as ImageIcon, MessageSquare, Send } from "lucide-react";
 
 type PromptInputProps = {
   mode: "chat" | "image";
+  onSend: (message: string) => void;
 };
 
-export const PromptInput = ({ mode }: PromptInputProps) => {
+export const PromptInput = ({ mode, onSend }: PromptInputProps) => {
   const [prompt, setPrompt] = useState("");
   const ModeIcon = mode === "image" ? ImageIcon : MessageSquare;
 
@@ -21,14 +22,44 @@ export const PromptInput = ({ mode }: PromptInputProps) => {
         <Textarea
           id={`${mode}-draft`}
           className="min-h-20 max-h-48 resize-none border-0 bg-transparent px-2 py-2 text-zinc-100 shadow-none placeholder:text-zinc-500 focus-visible:ring-0"
-          placeholder={mode === "image" ? "Describe an image…" : "Write a draft…"}
+          placeholder={
+            mode === "image" ? "Describe an image…" : "Write a draft…"
+          }
           value={prompt}
           maxLength={8000}
           onChange={(event) => setPrompt(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault()
+
+              if (prompt.trim()) {
+                onSend(prompt)
+                setPrompt("")
+              }
+            }
+          }}
         />
-        <div className="flex items-center gap-2 px-1 pt-2 text-xs text-zinc-400">
-          <ModeIcon className="shrink-0 text-teal-300" size={16} />
-          <span>{mode === "image" ? "Image generation" : "Chat"} is unavailable. Drafts stay on this page.</span>
+        <div className="flex items-center justify-between gap-2 px-1 pt-2 text-xs text-zinc-400">
+          <div className="flex gap-2">
+            <ModeIcon className="shrink-0 text-teal-300" size={16} />
+            <span>
+              {mode === "image" ? "Image generation" : "Chat"} is unavailable.
+              Drafts stay on this page.
+            </span>
+          </div>
+
+          <button
+            className="bg-sidebar-ring flex items-center justify-center py-2 px-4 gap-2 rounded-xl text-[#042F2E] font-semibold"
+            onClick={() => {
+              if (prompt.trim()) {
+                onSend(prompt);
+                setPrompt("")
+              }
+            }}
+          >
+            <Send size={12} />
+            Send
+          </button>
         </div>
       </div>
     </div>

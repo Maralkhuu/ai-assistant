@@ -13,10 +13,10 @@ export const SignInWelcome = () => (
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
         <SignInButton>
-          <button>Sign In</button>
+          <button className="w-25 h-12 rounded-xl bg-[#99F6E4] text-[#042F2E]">Sign In</button>
         </SignInButton>
         <SignUpButton>
-          <button>Sign Up</button>
+          <button className="w-37.75 h-12 rounded-2xl text-[#99F6E4]">Create account</button>
         </SignUpButton>
       </div>
     </section>
