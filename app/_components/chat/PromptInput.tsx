@@ -6,7 +6,7 @@ import { Image as ImageIcon, MessageSquare, Send } from "lucide-react";
 
 type PromptInputProps = {
   mode: "chat" | "image";
-  onSend: (message: string) => void;
+  onSend: (message: string) => Promise<boolean>;
 };
 
 export const PromptInput = ({ mode, onSend }: PromptInputProps) => {
@@ -30,11 +30,11 @@ export const PromptInput = ({ mode, onSend }: PromptInputProps) => {
           onChange={(event) => setPrompt(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault()
+              event.preventDefault();
 
               if (prompt.trim()) {
-                onSend(prompt)
-                setPrompt("")
+                onSend(prompt);
+                setPrompt("");
               }
             }
           }}
@@ -53,7 +53,7 @@ export const PromptInput = ({ mode, onSend }: PromptInputProps) => {
             onClick={() => {
               if (prompt.trim()) {
                 onSend(prompt);
-                setPrompt("")
+                setPrompt("");
               }
             }}
           >
