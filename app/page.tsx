@@ -1,18 +1,15 @@
 "use client";
 
-import { useWorkspaceContext } from "@/app/_components/workspace/WorkspaceProvider";
-import { PromptInput, Welcome } from "./_components";
+import { ChatPageContent } from "./_components/chat/ChatPageContent"; 
+import { PromptInput } from "./_components"; 
+import { useWorkspaceContext } from "./_components/workspace/WorkspaceProvider"; 
 
-const Page = () => {
-  const { send } = useWorkspaceContext();
+export default function ChatPage() {
+  const { send, pending } = useWorkspaceContext();
 
   return (
-    <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-[#091414]">
-      <Welcome>
-        <PromptInput mode="chat" onSend={send} />
-      </Welcome>
-    </main>
+    <ChatPageContent>
+      <PromptInput mode="chat" onSend={send} pending={pending} />
+    </ChatPageContent>
   );
-};
-
-export default Page;
+}

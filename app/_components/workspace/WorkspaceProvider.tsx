@@ -17,13 +17,14 @@ export const useWorkspaceContext = () => {
       "useWorkspaceContext must be used inside WorkspaceProvider",
     );
   }
+
   return context;
 };
 
 export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
   const isImagePage = usePathname() === "/generate-image";
 
-  const [isGeneratingImage, setIsGeneratingImage] = useState<boolean>(false);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [image, setImage] = useState<GenerateImage | null>(null);
   const [error, setError] = useState<Error | undefined>();
 
@@ -32,25 +33,38 @@ export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
   });
 
   const isChatBusy = status === "submitted" || status === "streaming";
+
   const pending = isImagePage ? isGeneratingImage : isChatBusy;
 
   const turns = getChatTurns(messages);
 
   const send = async (rawPrompt: string): Promise<boolean> => {
     const prompt = rawPrompt.trim();
+
+    if (!prompt || pending) return false;
+
+    setError(undefined);
+
     try {
       if (isImagePage) {
         setIsGeneratingImage(true);
+
         const generatedImage = await generateAssistantImage(prompt);
-        setIsGeneratingImage(false);
+
         setImage(generatedImage);
+
         return true;
       } else {
-        console.log("chat");
+        await sendMessage({ text: prompt });
+
         return true;
       }
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error("Something went wrong"));
+
       return false;
+    } finally {
+      setIsGeneratingImage(false);
     }
   };
 
@@ -63,15 +77,7 @@ export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
   };
 
   return (
-    <WorkspaceContext.Provider
-      value={{
-        error,
-        image,
-        turns: [],
-        pending: isGeneratingImage,
-        send,
-      }}
-    >
+    <WorkspaceContext.Provider value={workspace}>
       {children}
     </WorkspaceContext.Provider>
   );

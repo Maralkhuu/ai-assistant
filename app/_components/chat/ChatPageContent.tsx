@@ -1,29 +1,26 @@
-// import React from "react";
-// import { Welcome } from "./Welcome";
-// import type { PropsWithChildren } from "react";
-// import { Thread } from "./Thread";
+"use client";
 
-// export const ChatPageContent = ({
-//   children,
-//   workspace,
-// }: PropsWithChildren<{ workspace: Workspace }>) => {
-//   const { turns, pending } = workspace;
+import { Welcome } from "./Welcome";
+import { Thread } from "./Thread";
+import type { PropsWithChildren } from "react";
+import { useWorkspaceContext } from "../workspace/WorkspaceProvider";
 
-//   if (turns.length || pending) {
-//     return (
-//       <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col bg-[bg-#091414]">
-//         <div className="min-h-0 flex-1 overflow-y-auto">
-//           <Thread turns={turns} pending={pending} />
-//         </div>
-//         {children}
-//       </main>
-//     );
-//   }
-//   return (
-//     <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col bg-[bg-#091414]">
-//       <div className="min-h-0 flex-1 overflow-y-auto">
-//         <Welcome>{children}</Welcome>
-//       </div>
-//     </main>
-//   );
-// };
+export const ChatPageContent = ({ children }: PropsWithChildren) => {
+  const { turns, pending } = useWorkspaceContext();
+
+  const hasMessages = turns.length > 0 || pending;
+
+  return (
+    <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col bg-[#091414]">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {hasMessages ? (
+          <Thread turns={turns} pending={pending} />
+        ) : (
+          <Welcome>{children}</Welcome>
+        )}
+      </div>
+
+      {hasMessages && children}
+    </main>
+  );
+};

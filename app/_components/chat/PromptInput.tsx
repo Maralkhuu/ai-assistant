@@ -2,16 +2,39 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
-import { Image as ImageIcon, MessageSquare, Send } from "lucide-react";
+import {
+  Image as ImageIcon,
+  MessageSquare,
+  Send,
+  LoaderCircle,
+} from "lucide-react";
 
 type PromptInputProps = {
   mode: "chat" | "image";
   onSend: (message: string) => Promise<boolean>;
+  pending?: boolean;
 };
 
-export const PromptInput = ({ mode, onSend }: PromptInputProps) => {
+export const PromptInput = ({
+  mode,
+  onSend,
+  pending = false,
+}: PromptInputProps) => {
   const [prompt, setPrompt] = useState("");
+
   const ModeIcon = mode === "image" ? ImageIcon : MessageSquare;
+
+  const handleSend = async () => {
+    const message = prompt.trim();
+
+    if (!message || pending) return;
+
+    const success = await onSend(message);
+
+    if (success) {
+      setPrompt("");
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -19,46 +42,53 @@ export const PromptInput = ({ mode, onSend }: PromptInputProps) => {
         <label className="sr-only" htmlFor={`${mode}-draft`}>
           {mode === "image" ? "Image description" : "Message draft"}
         </label>
+
         <Textarea
           id={`${mode}-draft`}
           className="min-h-20 max-h-48 resize-none border-0 bg-transparent px-2 py-2 text-zinc-100 shadow-none placeholder:text-zinc-500 focus-visible:ring-0"
           placeholder={
-            mode === "image" ? "Describe an image…" : "Write a draft…"
+            mode === "image" ? "Describe an image…" : "Write a message…"
           }
           value={prompt}
           maxLength={8000}
+          disabled={pending}
           onChange={(event) => setPrompt(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
-
-              if (prompt.trim()) {
-                onSend(prompt);
-                setPrompt("");
-              }
+              void handleSend();
             }
           }}
         />
+
         <div className="flex items-center justify-between gap-2 px-1 pt-2 text-xs text-zinc-400">
           <div className="flex gap-2">
             <ModeIcon className="shrink-0 text-teal-300" size={16} />
+
             <span>
-              {mode === "image" ? "Image generation" : "Chat"} is unavailable.
-              Drafts stay on this page.
+              {pending
+                ? mode === "image"
+                  ? "Generating image..."
+                  : "AI is thinking..."
+                : mode === "image"
+                  ? "Image generation"
+                  : "AI Chat"}
             </span>
           </div>
 
           <button
-            className="bg-sidebar-ring flex items-center justify-center py-2 px-4 gap-2 rounded-xl text-[#042F2E] font-semibold"
-            onClick={() => {
-              if (prompt.trim()) {
-                onSend(prompt);
-                setPrompt("");
-              }
-            }}
+            type="button"
+            disabled={!prompt.trim() || pending}
+            className="flex items-center justify-center gap-2 rounded-xl bg-sidebar-ring px-4 py-2 font-semibold text-[#042F2E] disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => void handleSend()}
           >
-            <Send size={12} />
-            Send
+            {pending ? (
+              <LoaderCircle size={14} className="animate-spin" />
+            ) : (
+              <Send size={12} />
+            )}
+
+            {pending ? "Sending..." : "Send"}
           </button>
         </div>
       </div>
