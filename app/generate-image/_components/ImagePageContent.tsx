@@ -1,5 +1,6 @@
 "use client";
 
+
 import type { PropsWithChildren } from "react";
 import { Image as ImageIcon } from "lucide-react";
 import { useWorkspaceContext } from "@/app/_components/workspace/WorkspaceProvider";

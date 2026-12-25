@@ -10,7 +10,7 @@ type GenerateImage = {
 };
 
 type Workspace = {
-  error: string;
+  error: Error | undefined
   turns: ChatTurn[];
   pending: boolean;
   image: GenerateImage | null;
